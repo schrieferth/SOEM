@@ -30,26 +30,56 @@ and clarify whether they mean pull or publication before changing repositories.
 Use for an execution request such as `bitte pull aller Änderungen` or `$pull-all`.
 
 1. Inspect every scoped repository with Git, including staged, modified,
-   untracked and submodule changes and any merge/rebase in progress.
-2. Leave a dirty repository unchanged and report the blocking paths. Saved
-   ROI definitions are user source files and receive the same protection.
-   Do not commit, stash, clean or reset them to make a pull pass.
-3. Keep each existing branch and upstream. Report detached HEAD, missing upstream,
+   untracked and submodule changes and any merge/rebase in progress. Local edits
+   and divergent commits alone are not reasons to skip a repository.
+2. Keep each existing branch and upstream. Report detached HEAD, missing upstream,
    active integration operations or an unavailable repository as blocked.
    Installer-pinned commits remain pinned; switching them to `developer` needs
    an explicit branch-change request, not an inference from "all".
-4. For each eligible repository run `git -C <repository> pull --ff-only` using
-   its configured upstream. Do not select one branch name for every repository,
-   rebase local commits, create merge commits, force-update or push.
-5. Continue with the remaining independent repositories if one is blocked or
-   fails authentication, transport or fast-forward integration. Keep its exact
-   non-secret diagnosis. Do not retry permanent failures without a changed cause.
-6. Recheck HEAD, status and ahead/behind counts. Distinguish an updated checkout,
-   one already current, and one with local commits ahead of its upstream.
-   Ahead-only commits are retained and are not published by Pull mode.
-7. Pull updates Git sources. Report changed dependency/installer files as a
-   possible follow-up; environment installation, version bumps, test runs,
-   commits and pushes are separate requests.
+3. Fetch the configured upstream's remote before touching local edits. Compare
+   HEAD with the refreshed upstream. If nothing is incoming, retain all local
+   work and report already current or ahead; no stash or merge is needed.
+4. When incoming commits exist, temporarily save staged, unstaged and untracked
+   work with `git stash push --include-untracked -m <unique-pull-label>` if needed.
+   Record the new stash's full object ID and original status; verify the save
+   succeeded before proceeding. Never use an existing stash as this run's save.
+   Ignored files remain untouched. ROI definitions receive the same protection
+   as other source files. A parent stash does not save edits inside submodules;
+   preserve those in their owning repository before integrating a changed gitlink.
+5. Integrate the refreshed configured upstream with the command below. Together
+   with the preceding fetch this implements a merge-based pull. Fast-forward
+   when possible; automatically create a merge commit for conflict-free divergent
+   histories. Keep hooks enabled. Do not rebase, force-update, prefer one side
+   of a conflict, change branches or push.
+
+   ```sh
+   git -C <repository> merge --ff --no-edit --no-autostash --no-overwrite-ignore '@{upstream}'
+   ```
+
+6. If the merge succeeds, restore this run's saved work with
+   `git stash apply --index <saved-object-id>`. Verify contents, staged/unstaged
+   state and untracked files before dropping only the stash entry matching that
+   exact ID. Preserve older stashes. Use an explicit save rather than native
+   autostash so untracked work and the index are covered too.
+7. On an actual merge conflict, leave the merge and conflicting paths available
+   for resolution. Keep the saved work in its stash until the merge is resolved;
+   do not mix it into an unresolved merge. If restoring saved work conflicts,
+   retain both that state and its stash. Report conflict paths, merge/restoration
+   phase and the saved ID. Never reset, clean, discard a side or delete the save.
+   For other failures restore the save when safe (no active merge), retain it
+   on any uncertainty, and report the actual non-secret error.
+8. Continue with independent repositories after a conflict or prerequisite error
+   such as authentication/transport failure. Do not retry permanent failures
+   without a changed cause. Recheck HEAD, unmerged paths, status, saved work and
+   ahead/behind counts; command exit status alone is not proof of completion.
+9. Pull updates Git sources and may create an integration commit, but does not
+   commit the user's saved edits or publish anything. Report changed dependency/
+   installer files as a possible follow-up. Environment installation, version
+   bumps and test runs are separate requests; no release bump is needed merely
+   for the integration commit.
+
+Git documents these semantics in [git-merge](https://git-scm.com/docs/git-merge)
+and [git-stash](https://git-scm.com/docs/git-stash).
 
 ## Commit and push mode
 

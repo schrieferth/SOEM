@@ -1,4 +1,4 @@
 interface:
   display_name: "Pull all repositories"
-  short_description: "Update workspace repositories with fast-forward pulls"
-  default_prompt: "Use $pull-all to update all current workspace repositories while preserving local changes."
+  short_description: "Pull and merge conflict-free workspace changes"
+  default_prompt: "Use $pull-all to pull all workspace repositories, merge conflict-free changes automatically and preserve local work."
