@@ -96,6 +96,12 @@ and, with the incident it came from, in `.ai/facts/incidents.yaml`.
 
 ## Rule sources beyond this file
 
+Explicit workspace Git requests use `.github/skills/workspace-git/SKILL.md`:
+`bitte pull aller Änderungen` selects Pull mode; `bitte commit und push aller Änderungen`
+selects publication. Codex aliases are `$pull-all` and `$commit-push-all`; VS Code/Copilot
+prompt aliases are `/pull-all` and `/commit-push-all`. Quoted examples, explanations
+and skill creation do not themselves request a Git operation.
+
 The router names the ones that match your task. Beyond them, read as needed:
 `pyTestknecht/docs/**/*.rst`, `testknecht/docs/**` (contracts, ADRs, internals),
 `piTestknecht-signalzwerg/docs/**`,

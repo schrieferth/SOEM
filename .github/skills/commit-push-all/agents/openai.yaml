@@ -1,0 +1,4 @@
+interface:
+  display_name: "Commit and push all changes"
+  short_description: "Publish the requested changes across workspace repos"
+  default_prompt: "Use $commit-push-all to publish all requested changes in the current workspace."

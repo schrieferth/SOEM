@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workspace Git"
+  short_description: "Pull or publish changes across workspace repositories"
+  default_prompt: "Use $workspace-git to perform the requested Git operation across this workspace."
