@@ -15,3 +15,9 @@
 
 # Denote all files that are truly binary and should not be modified.
 *.lib binary
+
+# Shared AI sources and sealed evidence must retain identical checkout bytes.
+*.py text eol=lf
+parameter_map_*.yaml text eol=lf
+AGENTS.md text eol=lf
+plugins/dev/contract_reports/*.json -text
